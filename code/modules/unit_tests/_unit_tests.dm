@@ -85,6 +85,13 @@
 #define TRAIT_SOURCE_UNIT_TESTS "unit_tests"
 
 // BEGIN_INCLUDE
+// BEGIN_INCLUDE
+#include "anchored_mobs.dm"
+#include "component_tests.dm"
+#include "container_collision.dm"
+#include "craftable_hardset_sellprice.dm"
+#include "create_and_destroy.dm"
+#include "focus_only_tests.dm"
 #include "anchored_mobs.dm"
 #include "anvil_recipes.dm"
 #include "arachnid_cocoon.dm"

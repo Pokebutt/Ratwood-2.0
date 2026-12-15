@@ -128,6 +128,8 @@
 
 /obj/machinery/light/rogue/fire_act(added, maxstacks)
 	if(!on && ((fueluse > 0) || (initial(fueluse) == 0)))
+/obj/machinery/light/rogue/proc/on_ignited()
+	return
 		playsound(src.loc, 'sound/items/firelight.ogg', 100)
 		on = TRUE
 		update()
@@ -135,6 +137,7 @@
 		if(soundloop)
 			soundloop.start()
 		addtimer(CALLBACK(src, PROC_REF(trigger_weather)), rand(5,20))
+		on_ignited()
 		return TRUE
 
 /obj/proc/trigger_weather()

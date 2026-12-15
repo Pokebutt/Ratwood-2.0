@@ -15,6 +15,19 @@
 	mid_length = 98
 	volume = 70
 	extra_range = 0
+	extra_range = 0
+	vary = TRUE
+
+/datum/looping_sound/frying
+	mid_sounds = list('sound/misc/frying.ogg')
+	mid_length = 69
+	volume = 50
+	extra_range = 2
+	vary = TRUE
+
+/datum/looping_sound/streetlamp1
+	mid_sounds = list('sound/misc/loops/StLight1.ogg')
+	mid_length = 60
 	vary = TRUE
 	// Tokens update volume during playback. Native repeat keeps the single clip continuous
 	use_sound_tokens = TRUE

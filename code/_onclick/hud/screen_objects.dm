@@ -488,6 +488,13 @@
 
 /atom/movable/screen/close/handle_click()
 	var/datum/component/storage/S = master
+/atom/movable/screen/close/Click()
+	var/datum/component/storage/S = master
+	S.hide_from(usr)
+	SEND_SIGNAL(S.parent, COMSIG_STORAGE_CLOSED, usr)
+	return TRUE
+
+/atom/movable/screen/drop
 	S.hide_from(usr)
 	return TRUE
 

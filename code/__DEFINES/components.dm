@@ -498,6 +498,13 @@
 #define COMSIG_TRY_STORAGE_CAN_INSERT "storage_can_equip"				//(obj/item/insertion_candidate, mob/user, silent) - returns bool
 #define COMSIG_STORAGE_ADDED "storage_item_added"
 
+#define COMSIG_STORAGE_CLOSED "storage_close"
+#define COMSIG_STORAGE_REMOVED "storage_item_removed"
+#define COMSIG_CONTAINER_CRAFT_COMPLETE "container_craft_complete"
+///from [/datum/container_craft_operation/proc/abort_craft]: (datum/container_craft_operation/operation, reason)
+#define COMSIG_CONTAINER_CRAFT_ABORTED "container_craft_aborted"
+///from base of [/datum/reagents/proc/set_temperature]: (new_temp, old_temp)
+#define COMSIG_REAGENTS_TEMP_CHANGE "reagents_temp_change"
 // /datum/action signals
 
 /*******Non-Signal Component Related Defines*******/

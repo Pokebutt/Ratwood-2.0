@@ -19,6 +19,10 @@
 	var/tray_display_dummies = list()
 
 /obj/item/storage/bag/tray/psy
+/obj/item/storage/bag/tray/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Left-click a food item or utensils with a tray to sweep every valid items onto the tray at once.")
+	. += span_info("Left-click the top of an oven with a loaded tray to slide everything bakeable inside; an empty tray gathers everything out. Left-click a table to empty the tray onto it.")
 	name = "tray"
 	icon = 'icons/obj/food/containers.dmi'
 	icon_state = "tray_psy"

@@ -534,8 +534,6 @@
 	point_ambience_category = /datum/point_ambience_category/fire
 	heat_level = 3
 	var/obj/item/attachment = null
-	var/obj/item/food = null
-	var/mob/living/carbon/human/lastuser
 	var/datum/looping_sound/boilloop/boilloop
 
 /obj/machinery/light/rogue/hearth/Initialize(mapload)
@@ -556,12 +554,9 @@
 	. = ..()
 	if(attachment)
 		if(istype(attachment, /obj/item/cooking/pan))
-			if(food)
-				. += "There's \a [attachment.name] on it with \a [food.name] in it."
-			else
-				. += "There's \a [attachment.name] on it."
+			. += "There's \a [attachment.name] on it."
 		else if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
-			var/isboiling = attachment.reagents.chem_temp > MIN_STEW_TEMPERATURE
+			var/isboiling = attachment.reagents.chem_temp > STEW_TEMPERATURE
 			if(isboiling)
 				. += "There's \a [attachment.name] on it, it is boiling." // This is common shorthand for the contents don't nitpick
 			else
@@ -573,6 +568,10 @@
 	var/cooktime_divisor = get_cooktime_divisor(cs)
 	while(do_after(user, 2 SECONDS / cooktime_divisor, target = src))
 		to_chat(user, span_info("I fan the flame on [src].")) // Until line combine is on by default gotta do this to avoid spam
+	var/fan_time = 2 SECONDS / cooktime_divisor
+	while(do_after(user, fan_time, target = src))
+		try_cook()
+		fan_crafts(FAN_PROGRESS_BONUS)
 		try_cook(cooktime_divisor)
 
 /obj/machinery/light/rogue/hearth/attackby(obj/item/W, mob/living/user, params)
@@ -715,6 +714,27 @@
 					attachment.forceMove(user.loc)
 				attachment = null
 				update_icon()
+/obj/machinery/light/rogue/hearth/MouseDrop(mob/over, src_location, over_location, src_control, over_control, params)
+	if(!istype(over))
+	if(attachment && over == usr && over.CanReach(src))
+		SEND_SIGNAL(attachment, COMSIG_TRY_STORAGE_SHOW, over, TRUE)
+/obj/machinery/light/rogue/hearth/proc/take_attachment(mob/user)
+	if(!attachment)
+		return FALSE
+	if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
+		boilloop.stop()
+	if(!user.put_in_active_hand(attachment))
+		attachment.forceMove(user.loc)
+	attachment = null
+	update_icon()
+	return TRUE
+/obj/machinery/light/rogue/hearth/MiddleClick(mob/user, params)
+	if(!user.CanReach(src))
+	return take_attachment(user)
+		if(istype(attachment, /obj/item/cooking/pan) && length(attachment.contents))
+			SEND_SIGNAL(attachment, COMSIG_TRY_STORAGE_SHOW, user, TRUE)
+			return TRUE
+		return take_attachment(user)
 		if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot) || istype(attachment, /obj/item/reagent_containers/glass/crucible))
 			if(!user.put_in_active_hand(attachment))
 				attachment.forceMove(user.loc)
@@ -750,6 +770,16 @@
 		if(fueluse == 0)
 			burn_out()
 	if(attachment)
+		try_cook()
+/obj/machinery/light/rogue/hearth/proc/try_cook()
+				if(attachment.reagents.chem_temp > STEW_TEMPERATURE)
+/obj/machinery/light/rogue/hearth/proc/fan_crafts(amount)
+	if(!attachment || amount <= 0)
+		return
+	for(var/datum/container_craft_operation/operation in GLOB.active_container_crafts.Copy())
+		if(QDELETED(operation) || operation.crafter != attachment)
+			continue
+		operation.add_progress(amount)
 		if(istype(attachment, /obj/item/reagent_containers/glass/crucible))
 			var/obj/item/reagent_containers/glass/crucible/crucible = attachment
 			if(crucible.get_total_ingots() > 0 && on)
@@ -842,26 +872,6 @@
 	if(.)
 		return
 
-	if(attachment)
-		if(istype(attachment, /obj/item/cooking/pan))
-			if(!food)
-				if(!user.put_in_active_hand(attachment))
-					attachment.forceMove(user.loc)
-				attachment = null
-				update_icon()
-				return
-			if(!user.put_in_active_hand(food))
-				food.forceMove(user.loc)
-			food = null
-			update_icon()
-			return
-		if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
-			if(!user.put_in_active_hand(attachment))
-				attachment.forceMove(user.loc)
-			attachment = null
-			update_icon()
-			boilloop.stop()
-	else
 		if(!on)
 			user.visible_message(span_notice("[user] begins packing up \the [src]."))
 			if(!do_after(user, 2 SECONDS, TRUE, src))
@@ -947,6 +957,7 @@
 		var/turf/open/O = loc
 		if(IS_WET_OPEN_TURF(O))
 			extinguish()
+		try_cook()
 
 	if(on)
 		var/list/hearers_in_range = get_hearers_in_LOS(healing_range, src, RECURSIVE_CONTENTS_CLIENT_MOBS)
@@ -1068,6 +1079,7 @@
 #undef VOLUME_PER_STEW_COOK
 #undef VOLUME_PER_STEW_COOK_AFTER
 
+#undef FAN_PROGRESS_BONUS
 //Prestidigitation wisps are fun to decorate with!
 
 /obj/effect/wisp
